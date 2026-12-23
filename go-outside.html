@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Quick question</title>
+<!-- Personalize: open go-outside.html?name=Sam&plan=coffee -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;overflow:hidden;font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;color:#17324a;text-align:center;
+background:linear-gradient(#8fd0f2 0 62%,#6fb75c 62%);transition:background 1s}
+body.no{background:linear-gradient(#5b6b8f 0 62%,#3f6b4a 62%);color:#fff}
+#sun{position:fixed;left:50%;top:62svh;width:190px;height:190px;margin-left:-95px;border-radius:50%;background:#ffd34d;transform:translateY(calc(-35% - var(--up,0)*1px));transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.no #sun{transform:translateY(20%)}
+#hill{position:fixed;inset:62svh 0 0;background:#6fb75c;transition:background 1s}.no #hill{background:#3f6b4a}
+main{position:relative;padding:9svh 20px 0;height:100svh}
+h1{font-size:clamp(32px,7vw,64px);line-height:1.1;margin:0 auto;max-width:14em;text-wrap:balance;overflow-wrap:anywhere}
+#line{font-size:20px;min-height:2.8em;max-width:28em;margin:14px auto}
+#buttons{position:fixed;left:0;right:0;top:74svh;display:flex;justify-content:center;gap:18px}
+button{font:600 20px/1 inherit;font-family:inherit;padding:18px 30px;border:0;border-radius:99px;cursor:pointer}
+#yes{background:#17324a;color:#fff}#nope{background:#fff;color:#17324a;transition:transform .25s}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sun"></div><div id="hill"></div>
+<main>
+  <h1 id="ask"></h1>
+  <p id="line" role="status">The sun already said yes.</p>
+  <div id="buttons"><button id="yes">Yes, let's go</button><button id="nope">No</button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+const name = (q.get("name") || "").slice(0, 30), plan = (q.get("plan") || "a walk").slice(0, 40);
+$("ask").textContent = (name ? name + ", want" : "Want") + " to go outside with me?";
+const lines = ["That button is a little shy.", "It's nice out. Allegedly.", `There could be ${plan} in it for you.`, "Last dodge. After this, no means no."];
+let dodges = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function dodge() {
+  // Four playful dodges, then the button holds still so "No" is a real answer.
+  const b = $("nope").getBoundingClientRect(), side = dodges % 2 ? 1 : -1;
+  const x = side * Math.min(innerWidth * 0.28, 260), y = -60 - Math.random() * 90;
+  $("nope").style.transform = dodges === 3 ? "" : `translate(${Math.max(8 - b.left, Math.min(innerWidth - b.right - 8, x))}px,${y}px)`;
+  $("line").textContent = lines[dodges++];
+  $("sun").style.setProperty("--up", dodges * 45);
+}
+const done = (title, line) => { $("ask").textContent = title; $("line").textContent = line; $("buttons").remove(); };
+$("nope").onpointerenter = e => { if (e.pointerType === "mouse" && !still && dodges < 4) dodge(); };
+$("nope").onclick = e => {
+  if (e.detail && !still && dodges < 4) return dodge();   // keyboard users get a straight answer
+  document.body.className = "no"; done("No worries.", "Another day. The sun will be back tomorrow.");
+};
+$("yes").onclick = () => { $("sun").style.setProperty("--up", 330); done("Shoes on!", `It's a plan: ${plan}. Send me a time.`); };
+</script>
+</body>
+</html>
